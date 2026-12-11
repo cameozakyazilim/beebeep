@@ -3635,6 +3635,16 @@
         <translation>Konum</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="431"/>
+        <source>Hostname</source>
+        <translation>Makine adı</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="437"/>
+        <source>IP address</source>
+        <translation>IP adresi</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="429"/>
         <source>Preferences</source>
         <translation>Tercihler</translation>
