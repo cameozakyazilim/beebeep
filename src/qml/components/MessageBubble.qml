@@ -569,12 +569,16 @@ Item
         chatMessageListModel.toggleMessageSelected( model.messageUuid );
     }
 
-    // Touch long-press -> the same context menu right-click opens below.
-    // A long-press still ends in an onReleased above once the finger lifts,
-    // but by then dx/dy are both ~0 (no real drag happened), so the swipe
-    // threshold check there already filters it out on its own -- no extra
-    // guard needed here.
-    onPressAndHold: message_bubble.openActions()
+    // Long-press -> multi-select, this message the first selected: the
+    // mobile chats' own convention (WhatsApp's long-press too), and what
+    // makes the row's own selection circle, the shift right and the
+    // bottom bar's Copy/Forward/Delete appear from a touch alone. The
+    // full action sheet stays on the right-click below (desktop) and on
+    // the hover's own quick actions. A long-press still ends in an
+    // onReleased above once the finger lifts, but by then dx/dy are both
+    // ~0 (no real drag happened), so the swipe threshold check there
+    // already filters it out on its own -- no extra guard needed here.
+    onPressAndHold: chatMessageListModel.enterSelectionMode( model.messageUuid )
   }
 
   // The bubble's menu and its six dialogs, by name (the components below),
@@ -2045,15 +2049,16 @@ Item
 
             // The file card; a tap opens the file with the OS's own handler,
             // or says it is gone (openAttachment()), as the previews below do;
-            // held, the message's menu, as anywhere else on the bubble -- the
-            // card's own MouseArea takes the press, so it says so itself.
+            // held, the message joins the multi-select, as anywhere else on
+            // the bubble -- the card's own MouseArea takes the press, so it
+            // says so itself.
             FileCard
             {
               width: parent.width
               fileName: model.attachmentFileName
               meta: message_bubble.formatFileSize( model.attachmentFileSize )
               onClicked: message_bubble.openAttachment()
-              onPressAndHold: message_bubble.openActions()
+              onPressAndHold: chatMessageListModel.enterSelectionMode( model.messageUuid )
             }
 
             RowLayout
@@ -2242,7 +2247,7 @@ Item
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: message_bubble.openAttachment()
-                onPressAndHold: message_bubble.openActions()
+                onPressAndHold: chatMessageListModel.enterSelectionMode( model.messageUuid )
               }
             }
 
@@ -2285,7 +2290,7 @@ Item
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: message_bubble.openAttachment()
-                onPressAndHold: message_bubble.openActions()
+                onPressAndHold: chatMessageListModel.enterSelectionMode( model.messageUuid )
               }
             }
 
@@ -2952,6 +2957,70 @@ Item
     {
       anchors.fill: parent
       onClicked: chatMessageListModel.toggleMessageSelected( model.messageUuid )
+    }
+  }
+
+  // The pointer anywhere over this row -- the whole delegate, not just the
+  // bubble: the quick actions sit in the gutter beside the bubble, and the
+  // pointer has to be able to travel there without them blinking out on
+  // the way. Nothing shows on a touch screen, which has no hover.
+  HoverHandler
+  {
+    id: row_hover
+  }
+
+  // The hover's own two quick actions, in the gutter on the side the
+  // bubble does not hug: Reply and Info -- the two things a message is
+  // opened for most often, so neither needs the right-click's sheet (nor
+  // a left/right swipe) to be reached. **Only while the pointer is over
+  // the row**, as every desktop chat's own; never while the multi-select
+  // bar is up (the selection circle already owns the gutter), nor on a
+  // row nothing can be done to (an answer line, a missed attempt, the
+  // Default chat's preview). A deleted message keeps Info -- why it went
+  // is still worth reading -- and loses Reply: a placeholder has nothing
+  // to quote.
+  Row
+  {
+    id: hover_actions
+    visible: row_hover.hovered && !chatMessageListModel.selectionActive
+             && !message_bubble.isAnswerLine && !message_bubble.isMissedAttempt && !message_bubble.isDefaultChatPreview
+    spacing: 2
+    z: 2
+    anchors.verticalCenter: bubble_rect.verticalCenter
+    // A received bubble hugs the row's left, so the actions go on its
+    // right; an own one the row's right, so they go on its left. isOwn,
+    // not hugsRight: the anchors themselves are mirrored by a
+    // right-to-left layout, as bubble_rect's own left/right pair above.
+    anchors.left: message_bubble.isOwn ? undefined : bubble_rect.right
+    anchors.leftMargin: message_bubble.isOwn ? 0 : 4
+    anchors.right: message_bubble.isOwn ? bubble_rect.left : undefined
+    anchors.rightMargin: message_bubble.isOwn ? 4 : 0
+
+    RoundIconButton
+    {
+      objectName: "messageReplyQuickAction"
+      name: "arrow-down-left"
+      text: qsTr( "Reply" )
+      iconSize: 18
+      width: 28
+      height: 28
+      enabled: !model.isDeleted
+      onClicked: chatMessageListModel.startReply( model.messageUuid )
+    }
+
+    RoundIconButton
+    {
+      objectName: "messageInfoQuickAction"
+      name: "info"
+      text: qsTr( "Info" )
+      iconSize: 18
+      width: 28
+      height: 28
+      onClicked:
+      {
+        if( message_bubble.ListView.view && message_bubble.ListView.view.openMessageInfo )
+          message_bubble.ListView.view.openMessageInfo( model.messageUuid );
+      }
     }
   }
 }

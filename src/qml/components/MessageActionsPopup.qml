@@ -98,14 +98,14 @@ Popup
     ]
   ] : [
     [
-      { action: "reply", text: qsTr( "Reply" ), icon: "" },
+      { action: "reply", text: qsTr( "Reply" ), icon: "arrow-down-left" },
       { action: "edit", text: qsTr( "Edit" ), icon: "edit" },
       { action: "closePoll", text: qsTr( "Close poll" ), icon: "poll" },
       //: A button: the verb.
       { action: "openFile", text: qsTr( "Open" ), icon: "file" },
       { action: "showFolder", text: qsTr( "Show folder" ), icon: "folder" },
       { action: "share", text: qsTr( "Share…" ), icon: "export" },
-      { action: "forward", text: qsTr( "Forward" ), icon: "", note: actions_popup.forwardWaitsForDownload ? qsTr( "You can forward it once it has been downloaded." ) : "" },
+      { action: "forward", text: qsTr( "Forward" ), icon: "arrow-up-right", note: actions_popup.forwardWaitsForDownload ? qsTr( "You can forward it once it has been downloaded." ) : "" },
       { action: "copy", text: qsTr( "Copy" ), icon: "copy" },
       { action: "info", text: qsTr( "Info" ), icon: "info" },
       { action: "important", text: actions_popup.isImportant ? qsTr( "Not important" ) : qsTr( "Important" ), icon: "star" },

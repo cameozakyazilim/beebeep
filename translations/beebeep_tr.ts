@@ -7705,6 +7705,16 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <source>not saved</source>
         <translation>kaydedilmedi</translation>
     </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3003"/>
+        <source>Reply</source>
+        <translation>Yanıtla</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3015"/>
+        <source>Info</source>
+        <translation>Bilgi</translation>
+    </message>
 </context>
 <context>
     <name>MessageInfoScreen</name>
