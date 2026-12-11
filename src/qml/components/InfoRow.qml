@@ -65,13 +65,35 @@ Item
       color: theme.textSecondaryColor
     }
 
-    PlainLabel
+    // The value is text to keep: a person's details -- a name, an e-mail, a
+    // phone number -- and where they are, a hostname or an address, are what
+    // one writes down somewhere else. So it selects with the mouse (drag
+    // over it) and with the keyboard once it has focus, and copies with the
+    // standard shortcut. A read-only TextEdit, not a Label: Text has no
+    // selection of its own in Qt 6, and this is the same shape
+    // LicenseScreen.qml gives the license text. Plain text, as every Label:
+    // never a markup a peer wrote, rendered as one.
+    //
+    // Out of the tab order on purpose (activeFocusOnTab): a click gives it
+    // the focus the copy shortcut needs, and Tab keeps walking the screen's
+    // own controls instead of stopping at every value.
+    TextEdit
     {
       horizontalAlignment: Text.AlignLeft
       Layout.fillWidth: true
+      readOnly: true
+      selectByMouse: true
+      selectByKeyboard: true
+      activeFocusOnTab: false
+      textFormat: TextEdit.PlainText
+      wrapMode: TextEdit.Wrap // never clipped at the card's edge, at any text size
       text: info_row.value
-      wrapMode: Text.Wrap
+      font.pointSize: theme.fontSizeBody // the body size a plain Label takes here
       color: theme.textPrimaryColor
+      selectionColor: theme.accentColor
+      selectedTextColor: theme.textOnAccentColor
+      Accessible.role: Accessible.StaticText
+      Accessible.name: info_row.label + ", " + text
     }
   }
 
