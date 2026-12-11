@@ -408,6 +408,7 @@ Item
           visible: !!contact_detail_screen.fields.firstName || !!contact_detail_screen.fields.lastName
             || appController.birthDateText( contact_detail_screen.fields.birthDate || "" ).length > 0 || !!contact_detail_screen.fields.email || !!contact_detail_screen.fields.phoneNumber
             || !!contact_detail_screen.fields.location || !!contact_detail_screen.fields.info
+            || !!contact_detail_screen.fields.hostname || !!contact_detail_screen.fields.ipAddress
 
           InfoRow { label: qsTr( "First name" ); value: contact_detail_screen.fields.firstName || "" }
           InfoRow { label: qsTr( "Last name" ); value: contact_detail_screen.fields.lastName || "" }
@@ -417,6 +418,26 @@ Item
           //: A profile field: the place where the person is, not the phone's Location setting.
           InfoRow { label: qsTr( "Location" ); value: contact_detail_screen.fields.location || "" }
           InfoRow { label: qsTr( "Info" ); value: contact_detail_screen.fields.info || "" }
+          // Where this BeeBEEP runs, for whoever has to tell one machine from
+          // another on the network: the machine name the peer announced of
+          // itself (empty before its first connect, or from a peer that
+          // announces none), and the address we know it by -- its last direct
+          // connection's, nothing while it is only relayed or over Bluetooth.
+          // Both empty until there is something to say, so the rows stay away
+          // (InfoRow hides an empty value), and both selectable to copy, as
+          // every value on this screen.
+          InfoRow
+          {
+            objectName: "hostnameRow"
+            label: qsTr( "Hostname" )
+            value: contact_detail_screen.fields.hostname || ""
+          }
+          InfoRow
+          {
+            objectName: "ipAddressRow"
+            label: qsTr( "IP address" )
+            value: contact_detail_screen.fields.ipAddress || ""
+          }
         }
 
         // Not for a 5.x contact: the bridge carries no preferences, so these

@@ -820,7 +820,7 @@ UserPreferencesPayload Core::localPreferencesPayload( const UserPreferences& pre
   sent.setNodeClass( m_localNodeClass );
   sent.setLinkCapabilities( localLinkCapabilities() );
   sent.setReadableImageTypes( m_localReadableImageTypes );
-  UserPreferencesPayload payload( sent, local_system_info.appVersion(), local_system_info.operatingSystem() );
+  UserPreferencesPayload payload( sent, local_system_info.appVersion(), local_system_info.operatingSystem(), local_system_info.localHostName() );
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   const bool legacy_bridge_enabled = legacyBridgeEnabled();
@@ -961,6 +961,7 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
   UserSystemInfo system_info = user.systemInfo();
   system_info.setAppVersion( preferences_data.appVersion() );
   system_info.setOperatingSystem( preferences_data.operatingSystem() );
+  system_info.setLocalHostName( preferences_data.localHostName() );
   user.setSystemInfo( system_info );
 
   m_userManager.setUser( user );

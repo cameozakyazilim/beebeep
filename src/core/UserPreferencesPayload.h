@@ -91,6 +91,13 @@
  * what a sender converts a picture by. A count over the bound is read and
  * ignored, the list then unknown, never the payload refused (a newer
  * device may read many more).
+ *
+ * **localHostName**: the sender's
+ * machine name (UserSystemInfo::localHostName(), relearned on every connect
+ * like the versions above), appended after the picture types -- what
+ * format 2 added. Empty from a sender before it, and from a machine that
+ * has none: an address is what connects two peers, a name only tells one
+ * machine from another on a network.
  */
 class UserPreferencesPayload
 {
@@ -114,9 +121,10 @@ public:
    * @param preferences The preferences to carry over the wire.
    * @param app_version This installation's own UserSystemInfo::appVersion() at the time of sending.
    * @param operating_system This installation's own UserSystemInfo::operatingSystem() at the time of sending.
+   * @param local_host_name This installation's own UserSystemInfo::localHostName() at the time of sending; empty from a machine that has none.
    */
   explicit UserPreferencesPayload( const UserPreferences& preferences, const QString& app_version = QString(),
-                                   const QString& operating_system = QString() );
+                                   const QString& operating_system = QString(), const QString& local_host_name = QString() );
 
   /** @brief Sets the sender's OS account and domain -- see the class comment for when they are not empty. */
   void setOsAccount( const QString& account_name, const QString& domain_name );
@@ -129,6 +137,9 @@ public:
 
   /** @brief Returns the sender's own UserSystemInfo::operatingSystem() at the time it was sent; empty from a sender before format 9. */
   [[nodiscard]] inline const QString& operatingSystem() const noexcept;
+
+  /** @brief Returns the sender's own UserSystemInfo::localHostName() at the time it was sent; empty from a sender before format 2, and from a machine that has none. */
+  [[nodiscard]] inline const QString& localHostName() const noexcept;
 
   /** @brief Returns the sender's OS account name; empty unless it is the source of the sender's uuid and its legacy bridge is on. */
   [[nodiscard]] inline const QString& accountName() const noexcept;
@@ -154,6 +165,7 @@ private:
   UserPreferences m_preferences;
   QString m_appVersion;
   QString m_operatingSystem;
+  QString m_localHostName;
   QString m_accountName;
   QString m_domainName;
 };
@@ -162,6 +174,7 @@ private:
 inline const UserPreferences& UserPreferencesPayload::preferences() const noexcept { return m_preferences; }
 inline const QString& UserPreferencesPayload::appVersion() const noexcept { return m_appVersion; }
 inline const QString& UserPreferencesPayload::operatingSystem() const noexcept { return m_operatingSystem; }
+inline const QString& UserPreferencesPayload::localHostName() const noexcept { return m_localHostName; }
 inline const QString& UserPreferencesPayload::accountName() const noexcept { return m_accountName; }
 inline const QString& UserPreferencesPayload::domainName() const noexcept { return m_domainName; }
 

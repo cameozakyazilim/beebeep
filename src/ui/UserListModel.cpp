@@ -293,6 +293,18 @@ QVariantMap UserListModel::userAsMap( VNumber user_id ) const
     { QStringLiteral( "acceptsVoiceMessages" ), user.preferences().acceptsVoiceMessages() },
     { QStringLiteral( "appVersion" ), user.systemInfo().appVersion() },
     { QStringLiteral( "operatingSystemName" ), operatingSystemName( user.systemInfo().operatingSystem() ) },
+    // Where this BeeBEEP runs: the machine name it announced of itself on its
+    // last connect (UserSystemInfo::localHostName(), relearned on every one
+    // like the app version above, empty from a peer that never announced it),
+    // and the address we know it by -- the host of its last direct
+    // connection (User::networkAddress()), printed without its port, an
+    // IPv4-mapped IPv6 folded to the plain IPv4 it stands for. Empty for a
+    // peer never seen directly: relayed, Bluetooth-only or still offline.
+    // ContactDetailScreen.qml shows both in its "Info" section, selectable
+    // as every value there.
+    { QStringLiteral( "hostname" ), user.systemInfo().localHostName() },
+    { QStringLiteral( "ipAddress" ), user.networkAddress().isHostAddressValid()
+         ? NetworkAddress::normalizedHostAddress( user.networkAddress().hostAddress() ).toString() : QString() },
     { QStringLiteral( "isContact" ), user.relationship() == User::Contact },
     // The Contact BeeBEEP suggests this new identity may be: the chat's line asks.
     { QStringLiteral( "linkSuggestionId" ), QVariant::fromValue( facts.linkSuggestion ) },

@@ -35,7 +35,7 @@ namespace
 {
 
 /** Network format revision. Bumped whenever a field is appended at the end, never for a changed meaning. */
-constexpr quint8 c_formatVersion = 1;
+constexpr quint8 c_formatVersion = 2;
 
 /** The oldest format this reader accepts: every later version only appends fields, and a newer payload is never refused on its version byte alone. */
 constexpr quint8 c_oldestReadableVersion = 1;
@@ -59,8 +59,9 @@ constexpr qint32 c_maxReadableImageTypes = 256;
 } // anonymous namespace
 
 UserPreferencesPayload::UserPreferencesPayload( const UserPreferences& preferences, const QString& app_version,
-                                                const QString& operating_system )
-  : m_preferences( preferences ), m_appVersion( app_version ), m_operatingSystem( operating_system )
+                                                const QString& operating_system, const QString& local_host_name )
+  : m_preferences( preferences ), m_appVersion( app_version ), m_operatingSystem( operating_system ),
+    m_localHostName( local_host_name )
 {
 }
 
@@ -105,6 +106,9 @@ QByteArray UserPreferencesPayload::toByteArray() const
   stream << type_count;
   for( const QString& mime_type : m_preferences.readableImageTypes().first( type_count ) )
     WireString::writeId( stream, mime_type );
+  // Format 2 appended the machine name here, after the picture types: a
+  // reader before 2 stops before it and reads an empty host, never refused.
+  WireString::writeId( stream, m_localHostName );
 
   return bytes;
 }
@@ -201,6 +205,18 @@ UserPreferencesPayload UserPreferencesPayload::fromByteArray( const QByteArray& 
       readable_image_types.append( mime_type );
   }
 
+  // The machine name, appended after the picture types by format 2: only a
+  // sender of that version wrote one, and a stream that ends here instead
+  // (a format 1 sender) is read as a machine with no name to tell -- the
+  // payload is never refused for a field that is not there.
+  QString local_host_name;
+  if( version >= c_formatVersion )
+  {
+    local_host_name = WireString::readId( stream );
+    if( stream.status() != QDataStream::Ok )
+      return UserPreferencesPayload();
+  }
+
   UserPreferences preferences;
   preferences.setParticipatesInDefaultChat( ( flags & c_flagParticipatesInDefaultChat ) != 0 );
   preferences.setAcceptsFileTransfers( ( flags & c_flagAcceptsFileTransfers ) != 0 );
@@ -215,7 +231,7 @@ UserPreferencesPayload UserPreferencesPayload::fromByteArray( const QByteArray& 
   if( ok != nullptr )
     *ok = true;
 
-  UserPreferencesPayload payload( preferences, app_version, operating_system );
+  UserPreferencesPayload payload( preferences, app_version, operating_system, local_host_name );
   payload.setOsAccount( account_name, domain_name );
   return payload;
 }
